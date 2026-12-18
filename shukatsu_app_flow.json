@@ -1,0 +1,978 @@
+[
+  {
+    "id": "sk_tab",
+    "type": "tab",
+    "label": "就活支援アプリ",
+    "disabled": false,
+    "info": "http://localhost:1880/shukatsu を開く。画面はHTML/CSSのみ（クライアントJSなし）。ユーザー識別はCookie。プロフィール・友達・お気に入り等はNode-REDグローバルコンテキストに保持（永続化にはfile context storeの設定が必要）。"
+  },
+  {
+    "id": "sk_init",
+    "type": "inject",
+    "z": "sk_tab",
+    "name": "起動時にサンプルデータ投入",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "0.5",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 190,
+    "y": 40,
+    "wires": [
+      [
+        "sk_seed"
+      ]
+    ]
+  },
+  {
+    "id": "sk_seed",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "サンプルデータ投入",
+    "func": "const A=[\n{id:'a1',title:'就活は何から始める？ 1年生向けの最初の3歩',tag:'はじめの一歩',min:3,grades:[1],taskId:'t1',body:['（サンプル記事）就活は「情報を集める」「自分を知る」「小さく試す」の3つに分けると始めやすくなります。','最初は5分の自己分析メモからで十分です。']},\n{id:'a2',title:'2年生のうちに知っておきたいインターンシップの基本',tag:'インターン',min:4,grades:[2],taskId:'t4',body:['（サンプル記事）インターンシップには1日で終わるものから長期のものまで種類があります。','まずは種類の違いと募集時期を調べてみましょう。']},\n{id:'a3',title:'自己分析は「書き出す」ことから',tag:'自己分析',min:3,grades:[1,2],taskId:'t2',body:['（サンプル記事）完璧な答えを出そうとせず、最近頑張ったことを1つ書き出すだけで構いません。','理由も一言添えると、あとで見返しやすくなります。']},\n{id:'a4',title:'イベントや講座を見つけるコツ',tag:'情報収集',min:3,grades:[1,2],taskId:'t5',body:['（サンプル記事）大学の案内や掲示を週に1回だけ確認する習慣をつけると、見逃しが減ります。']}];\nA.push({id:'a5',title:'企業研究って何を見ればいい？',tag:'企業研究',min:4,grades:[1,2],taskId:'t3',body:['（サンプル記事）最初は「何をしている会社か」「誰のどんな困りごとを解決しているか」の2点だけ見れば十分です。','気になった会社を1社メモするところから始めましょう。']},\n{id:'a6',title:'学生のうちに触れておきたい社会のニュース',tag:'情報収集',min:3,grades:[1,2],taskId:'t3',body:['（サンプル記事）ニュースは1日1本、見出しと最初の段落だけ読む習慣から始めると続きます。']},\n{id:'a7',title:'ガクチカって何？ 1・2年生から準備できること',tag:'自己分析',min:4,grades:[1,2],taskId:'t2',body:['（サンプル記事）「学生時代に力を入れたこと」は、活動の大きさより「なぜやったか」「何を学んだか」が大切です。','今の授業・サークル・アルバイトを振り返って、記録を残しておきましょう。']});\nconst T=[\n{id:'t1',title:'好きなこと・得意なことを3つ書き出す',min:5,cat:'自己分析',grades:[1,2]},\n{id:'t2',title:'最近頑張ったことを1つ、理由と一緒にメモする',min:5,cat:'自己分析',grades:[1,2]},\n{id:'t3',title:'気になる業界を1つ選び、どんな仕事があるか調べる',min:10,cat:'情報収集',grades:[1]},\n{id:'t4',title:'インターンシップの種類（1日・長期など）の違いを調べる',min:10,cat:'情報収集',grades:[2]},\n{id:'t5',title:'大学の就職関連イベントの案内を1つ探して開く',min:5,cat:'イベント・講座',grades:[1,2]},\n{id:'t6',title:'興味のある資格を1つ選び、試験の内容を調べる',min:10,cat:'資格・勉強',grades:[1]},\n{id:'t7',title:'身につけたいスキルを1つ決め、今週やることを書く',min:10,cat:'資格・勉強',grades:[2]},\n{id:'t8',title:'就活に向けて不安なことを1つ書き出す',min:3,cat:'その他',grades:[1,2]},\n{id:'t9',title:'自己分析ページで自分の興味を整理する',min:5,cat:'自己分析',grades:[1,2],path:'self-analysis'},\n{id:'t10',title:'気になる記事を2本読んでみる',min:8,cat:'記事',grades:[1,2],path:'articles'},\n{id:'t11',title:'企業ページを1社読んでみる',min:5,cat:'企業研究',grades:[1,2],path:'companies'}];\nconst H=3600e3,n=Date.now();\nglobal.set('sk_articles',A);global.set('sk_tasks',T);\nglobal.set('sk_companies',[\n{id:'c1',name:'株式会社サンプルテック',industry:'IT・情報通信',about:'ソフトウェア開発やシステム運用を行う企業を想定したサンプル情報です。',point:'事業内容・職種・必要なスキルを確認してみましょう。'},\n{id:'c2',name:'関西ものづくり株式会社',industry:'メーカー',about:'製品開発や生産技術に関わる企業を想定したサンプル情報です。',point:'技術職以外にも営業・企画などの職種があります。'}\n]);\nif(!global.get('sk_timeline')){global.set('sk_timeline',[\n{id:'s1',grade:1,category:'自己分析',name:'ひなた',text:'好きなことを3つ書き出してみた。意外と共通点があった。',at:n-1*H,reacts:3,sample:true},\n{id:'s2',grade:2,category:'情報収集',name:'ケンタ',text:'インターンの種類を調べた。1日型から試してみる予定。',at:n-5*H,reacts:5,sample:true},\n{id:'s3',grade:1,category:'イベント・講座',name:'さくら',text:'学内イベントの案内を見つけた。次の週末に行ってみる。',at:n-26*H,reacts:2,sample:true},\n{id:'s4',grade:2,category:'資格・勉強',name:'匿名',text:'身につけたいスキルを決めた。今週は毎日15分やる。',at:n-49*H,reacts:4,sample:true}]);}\nglobal.set('sk_events',[\n{id:'e1',title:'業界研究セミナー（サンプル）',when:'日程は後日掲載',place:'学内（想定）',grades:[1,2],desc:'さまざまな業界の仕事を知る入門イベントを想定したサンプルです。'},\n{id:'e2',title:'自己分析ワークショップ（サンプル）',when:'日程は後日掲載',place:'学内（想定）',grades:[1,2],desc:'好きなこと・得意なことを書き出す30分の講座を想定したサンプルです。'},\n{id:'e3',title:'先輩に聞く インターン体験談（サンプル）',when:'日程は後日掲載',place:'オンライン（想定）',grades:[2],desc:'インターンの選び方を先輩に聞く場を想定したサンプルです。'}]);\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 40,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "sk_in0",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu",
+    "url": "/shukatsu",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 90,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_entry",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "事前画面",
+    "func": "const u=msg.u,ys=[];for(let y=u.ay+1;y<=u.ay+4;y++)ys.push(y);\nmsg.tab='';\nmsg.body='<main class=\"pre\"><span class=\"eyebrow\">KINDAI CAREER NAVI</span><h1>就活の一歩を、<br>今日から。</h1><p class=\"meta\">あなたに合う情報を表示するため、プロフィールを登録してください。</p><form action=\"/shukatsu/register\" method=\"post\">'\n+'<label>氏名<input type=\"text\" name=\"name\" maxlength=\"30\" required></label>'\n+'<label>ユーザーID<input type=\"text\" name=\"userId\" minlength=\"3\" maxlength=\"20\" pattern=\"[A-Za-z0-9_]+\" required></label>'\n+'<label>パスワード（認証機能は未実装のため保存しません）<input type=\"password\" name=\"password\" minlength=\"8\" required autocomplete=\"new-password\"></label>'\n+'<label>年齢<input type=\"number\" name=\"age\" min=\"16\" max=\"60\" required></label>'\n+'<label>卒業見込み<select name=\"grad\">'+ys.map(y=>'<option value=\"'+y+'\">'+y+'年3月</option>').join('')+'</select></label>'\n+'<label>学部<select name=\"dept\">'+u.DEPTS.map(d=>'<option>'+d+'</option>').join('')+'</select></label>'\n+'<button class=\"main\">はじめる</button></form></main>';\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 90,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in1",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu/home",
+    "url": "/shukatsu/home",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 130,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_home",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "ホーム（行動ナビ・おすすめ）",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>!Array.isArray(a.grades)||a.grades.length===0||a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst PH=['https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=80','https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=80','https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=80'];\nconst E=(global.get('sk_events')||[]).filter(x=>!Array.isArray(x.grades)||x.grades.length===0||x.grades.includes(u.grp));\nconst F=TL().sort((a,b)=>b.at-a.at);\nconst ev=(x,i)=>'<a class=\"event-card\" href=\"'+L('events')+'\"><img src=\"'+PH[i%PH.length]+'\" alt=\"イベントのイメージ写真\"><div class=\"event-copy\"><span class=\"event-tag\">'+e(x.when)+'</span><b>'+e(x.title)+'</b><p>'+e(x.desc)+'</p><small>📍 '+e(x.place)+'</small></div></a>';\nconst N=[{t:'記事を2本読む',m:'約8分',need:2,have:day.read.length,href:'articles'},{t:'自己分析ページを開く',m:'約5分',need:1,have:day.self?1:0,href:'self-analysis'},{t:'企業ページを1つ読む',m:'約5分',need:1,have:day.company.length,href:'companies'},{t:'友達の投稿にいいね・コメントする',m:'約1分',need:1,have:day.likes.length+day.comment,href:'friends'}];\nconst dn=N.filter(n=>n.have>=n.need).length;\nconst act=d=>d&&((d.read||[]).length||d.self||(d.company||[]).length||(d.likes||[]).length||d.comment);\nlet st=0;{const t=new Date();if(!act(me.days[fm(t)]))t.setDate(t.getDate()-1);while(act(me.days[fm(t)])){st++;t.setDate(t.getDate()-1);}}\nsv();\nlet h='<section class=\"welcome campus-hero\"><img src=\"https://www.kindai.ac.jp/img/about-kindai/campus-guide/higashi-osaka/img_01-18.jpg\" alt=\"近畿大学 東大阪キャンパスの校舎\"></section>';\nh+='<section class=\"section\"><div class=\"section-head\"><div><span class=\"eyebrow\">DAILY ACTION</span><h2>今日の行動ナビ</h2></div><span class=\"count\">'+dn+' / '+N.length+' 完了</span></div><progress max=\"'+N.length+'\" value=\"'+dn+'\"></progress><div class=\"task-list\">'\n+N.map(n=>{const ok=n.have>=n.need;return '<div class=\"task-row'+(ok?' ok':'')+'\"><i class=\"chk\"></i><div><b>'+e(n.t)+'</b><small>'+Math.min(n.have,n.need)+' / '+n.need+'・'+n.m+'</small></div><a class=\"task-go\" href=\"'+L(n.href)+'\">'+(ok?'もう一度':'取り組む')+'</a></div>'}).join('')\n+'</div><p class=\"hint\">'+(st?st+'日連続で取り組んでいます。':'')+'全部終わらなくても大丈夫。気になるものから始めましょう。</p></section>';\nconst rec=AR.filter(a=>!day.read.includes(a.id)).slice(0,2);\nh+='<section class=\"section\"><div class=\"section-head\"><div><span class=\"eyebrow\">RECOMMENDED</span><h2>おすすめ記事</h2></div><a class=\"more\" href=\"'+L('articles')+'\">記事一覧 →</a></div>'+(rec.length?rec.map(a=>'<a class=\"feature-card\" href=\"'+L('article','&id='+a.id)+'\"><span class=\"pill\">'+e(a.tag)+'・約'+a.min+'分</span><b>'+e(a.title)+'</b><span class=\"read-link\">記事を読む →</span></a>').join(''):'<p class=\"empty-note\">今日のおすすめ記事は読み終えました。</p>')+'</section>';\nh+='<section class=\"section\"><div class=\"section-head\"><div><span class=\"eyebrow\">CAMPUS EVENTS</span><h2>就活イベント</h2></div><a class=\"more\" href=\"'+L('events')+'\">一覧 →</a></div><div class=\"event-list\">'+(E.length?E.slice(0,2).map(ev).join(''):'<p class=\"empty-note\">現在、表示できるイベントはありません。</p>')+'</div></section>';\nh+='<section class=\"section\"><div class=\"section-head\"><div><span class=\"eyebrow\">COMMUNITY</span><h2>友達の最新アクション</h2></div><a class=\"more\" href=\"'+L('friends')+'\">タイムライン →</a></div>'+F.slice(0,2).map(p=>'<a class=\"feature-card\" href=\"'+L('friends')+'\"><span class=\"pill\">'+e(p.category)+'</span><b>'+e(p.name)+'さん</b><p>'+e(p.text)+'</p></a>').join('')+'</section>';\nif(CO[0])h+='<section class=\"section\"><div class=\"section-head\"><div><span class=\"eyebrow\">COMPANY LIBRARY</span><h2>企業を知る</h2></div><a class=\"more\" href=\"'+L('companies')+'\">一覧 →</a></div><a class=\"feature-card\" href=\"'+L('company','&id='+CO[0].id)+'\"><span class=\"pill\">'+e(CO[0].industry)+'</span><b>'+e(CO[0].name)+'</b></a></section>';\nmsg.tab='home';msg.body=h;return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 130,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in2",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu/articles",
+    "url": "/shukatsu/articles",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 170,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_art",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "記事検索（スクロール）",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>!Array.isArray(a.grades)||a.grades.length===0||a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst k=String(Q.q||'').trim().toLowerCase();\nconst R=AR.filter(a=>!k||(a.title+a.tag+a.body.join('')).toLowerCase().includes(k));\nlet h='<section class=\"section\"><span class=\"eyebrow\">ARTICLES</span><h2>記事を探す</h2><form class=\"srch\" action=\"/shukatsu/articles\" method=\"get\">'+HID+'<input type=\"search\" name=\"q\" value=\"'+e(k)+'\" placeholder=\"キーワード（例：インターン）\"><button class=\"sub\">検索</button></form><div class=\"scroll\">';\nh+=R.length?R.map(a=>'<a class=\"feature-card snap\" href=\"'+L('article','&id='+a.id)+'\"><span class=\"pill\">'+e(a.tag)+'・約'+a.min+'分</span>'+(day.read.includes(a.id)?'<span class=\"badge\">今日読了</span>':'')+'<b>'+e(a.title)+'</b><p>'+e(a.body[0])+'</p><span class=\"read-link\">続きを読む →</span></a>').join(''):'<p class=\"empty-note\">見つかりませんでした。別のキーワードを試してください。</p>';\nconst favIds=(global.get('sk_favorites')||{})[msg.uid]||[];\nconst saved=AR.filter(a=>favIds.includes(a.id));\nif(saved.length)h+='<h2>お気に入り</h2>'+saved.map(a=>'<a class=\"feature-card\" href=\"'+L('article','&id='+a.id)+'\"><b>'+e(a.title)+'</b></a>').join('');\nmsg.tab='articles';msg.body=h+'</div></section>';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 170,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in3",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu/article",
+    "url": "/shukatsu/article",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 210,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_artd",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "記事詳細（読了記録）",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>!Array.isArray(a.grades)||a.grades.length===0||a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst a=AR.find(x=>x.id===Q.id);\nif(!a)return go(L('articles'));\nif(!day.read.includes(a.id)){day.read.push(a.id);sv();}\nconst fav=global.get('sk_favorites')||{},saved=(fav[msg.uid]||[]).includes(a.id);\nmsg.tab='articles';msg.body='<section class=\"section\"><span class=\"pill\">'+e(a.tag)+'・約'+a.min+'分</span><h2>'+e(a.title)+'</h2>'+a.body.map(x=>'<p>'+e(x)+'</p>').join('')+'<p class=\"hint\">今日読んだ記事：'+day.read.length+'本</p><form action=\"/shukatsu/article/favorite\" method=\"post\">'+HID+'<input type=\"hidden\" name=\"id\" value=\"'+e(a.id)+'\"><button class=\"sub\">'+(saved?'お気に入りを解除':'お気に入りに登録')+'</button></form><a class=\"task-go\" href=\"'+L('articles')+'\">記事一覧へ</a> <a class=\"task-go\" href=\"'+L('home')+'\">行動ナビへ戻る</a></section>';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 210,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in4",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu/companies",
+    "url": "/shukatsu/companies",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 250,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_comps",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "企業ページ一覧",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst key=String(Q.q||'').trim().toLowerCase(),list=CO.filter(c=>!key||(c.name+c.industry+c.about).toLowerCase().includes(key));\nmsg.tab='companies';msg.body='<section class=\"section\"><span class=\"eyebrow\">COMPANY LIBRARY</span><h2>企業を知る</h2><p class=\"hint\">企業の事業内容や職種を知るためのサンプルページです。</p><form class=\"srch\" action=\"/shukatsu/companies\" method=\"get\">'+HID+'<input type=\"search\" name=\"q\" value=\"'+e(key)+'\" placeholder=\"企業名・業界で検索\"><button class=\"sub\">検索</button></form>'+list.map(c=>'<a class=\"feature-card\" href=\"'+L('company','&id='+c.id)+'\"><span class=\"pill\">'+e(c.industry)+'</span>'+(day.company.includes(c.id)?'<span class=\"badge\">今日読了</span>':'')+'<b>'+e(c.name)+'</b><p>'+e(c.about)+'</p></a>').join('')+'</section>';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 250,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in5",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu/company",
+    "url": "/shukatsu/company",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 290,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_comp",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "企業ページ（読了記録）",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst c=CO.find(x=>x.id===Q.id);\nif(!c)return go(L('companies'));\nif(!day.company.includes(c.id)){day.company.push(c.id);sv();}\nmsg.tab='companies';msg.body='<section class=\"section\"><span class=\"pill\">'+e(c.industry)+'</span><h2>'+e(c.name)+'</h2><p>'+e(c.about)+'</p><div class=\"post-card\"><b>見るポイント</b><p>'+e(c.point)+'</p></div><a class=\"task-go\" href=\"'+L('companies')+'\">企業一覧へ</a> <a class=\"task-go\" href=\"'+L('home')+'\">行動ナビへ戻る</a></section>';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 290,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in6",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu/self-analysis",
+    "url": "/shukatsu/self-analysis",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 330,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_self",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "自己分析ページ",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nif(!day.self){day.self=1;sv();}\nmsg.tab='self-analysis';msg.body='<section class=\"section\"><span class=\"eyebrow\">SELF ANALYSIS</span><h2>自己分析</h2><div class=\"post-card\"><h3>まずは自分を知ることから</h3><p>ここでは、好きなこと・得意なこと・大切にしたいことを整理していきます。</p><p class=\"hint\">このページは画面遷移確認用の仮ページです。今後、質問やメモ機能を追加できます。</p></div><a class=\"task-go\" href=\"'+L('home')+'\">行動ナビへ戻る</a></section>';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 330,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in7",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu/events",
+    "url": "/shukatsu/events",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 370,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_evt",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "就活イベント",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>!Array.isArray(a.grades)||a.grades.length===0||a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst PH=['https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=80','https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=80','https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=80'];\nconst E=(global.get('sk_events')||[]).filter(x=>!Array.isArray(x.grades)||x.grades.length===0||x.grades.includes(u.grp));\nconst ev=(x,i)=>'<a class=\"event-card\" href=\"'+L('events')+'\"><img src=\"'+PH[i%PH.length]+'\" alt=\"イベントのイメージ写真\"><div class=\"event-copy\"><span class=\"event-tag\">'+e(x.when)+'</span><b>'+e(x.title)+'</b><p>'+e(x.desc)+'</p><small>📍 '+e(x.place)+'</small></div></a>';\nconst key=String(Q.q||'').trim().toLowerCase(),list=E.filter(x=>!key||(x.title+x.desc+x.place).toLowerCase().includes(key));\nmsg.tab='events';msg.body='<section class=\"section\"><span class=\"eyebrow\">CAMPUS EVENTS</span><h2>就活イベント</h2><form class=\"srch\" action=\"/shukatsu/events\" method=\"get\">'+HID+'<input type=\"search\" name=\"q\" value=\"'+e(key)+'\" placeholder=\"イベント名・内容で検索\"><button class=\"sub\">検索</button></form><div class=\"event-list\">'+(list.length?list.map(ev).join(''):'<p class=\"empty-note\">現在、表示できるイベントはありません。</p>')+'</div></section>';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 370,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in8",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu/friends",
+    "url": "/shukatsu/friends",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 410,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_fr",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "友達の情報",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst cats=['自己分析','情報収集','イベント・講座','資格・勉強','その他'];\nconst profiles=global.get('sk_profiles')||{},friends=global.get('sk_friends')||{},requests=global.get('sk_friend_requests')||[];\nconst incoming=requests.filter(r=>r.to===msg.uid&&r.status==='pending');\nconst mine=friends[msg.uid]||[];\nconst search=String(Q.search||'').trim();\nconst found=search?Object.keys(profiles).filter(k=>k!==msg.uid&&profiles[k].userId.toLowerCase().includes(search.toLowerCase())).slice(0,10):[];\nconst card=k=>'<div class=\"post-card\"><b>'+e((profiles[k]||{}).name||'ユーザー')+'</b><p>ユーザーID：'+e((profiles[k]||{}).userId||'')+'</p><form action=\"/shukatsu/friends/action\" method=\"post\">'+HID+'<input type=\"hidden\" name=\"action\" value=\"remove\"><input type=\"hidden\" name=\"target\" value=\"'+e(k)+'\"><button class=\"sub\">友達を解除</button></form></div>';\nmsg.tab='friends';msg.body='<section class=\"section\"><div class=\"section-head\"><div><span class=\"eyebrow\">COMMUNITY</span><h2>友達</h2></div><span class=\"count\">申請 '+incoming.length+'件</span></div><form class=\"srch\" action=\"/shukatsu/friends\" method=\"get\">'+HID+'<input name=\"search\" value=\"'+e(search)+'\" placeholder=\"ユーザーIDで検索\"><button class=\"sub\">検索</button></form>'+(found.length?found.map(k=>'<div class=\"post-card\"><b>'+e(profiles[k].name)+'</b><p>ユーザーID：'+e(profiles[k].userId)+'</p><form action=\"/shukatsu/friends/action\" method=\"post\">'+HID+'<input type=\"hidden\" name=\"userId\" value=\"'+e(profiles[k].userId)+'\"><input type=\"hidden\" name=\"action\" value=\"request\"><button class=\"primary-btn\">友達申請</button></form></div>').join(''):search?'<p class=\"empty-note\">該当するユーザーはいません。</p>':'')+'<h2>届いた友達申請</h2>'+(incoming.length?incoming.map(r=>'<div class=\"post-card\"><b>'+e((profiles[r.from]||{}).name||'ユーザー')+'</b><p>'+e((profiles[r.from]||{}).userId||'')+'</p><form action=\"/shukatsu/friends/action\" method=\"post\">'+HID+'<input type=\"hidden\" name=\"target\" value=\"'+e(r.from)+'\"><button class=\"primary-btn\" name=\"action\" value=\"accept\">承認</button> <button class=\"sub\" name=\"action\" value=\"reject\">拒否</button></form></div>').join(''):'<p class=\"empty-note\">新しい申請はありません。</p>')+'<h2>友達一覧</h2>'+(mine.length?mine.map(card).join(''):'<p class=\"empty-note\">まだ友達はいません。ユーザーIDで検索して申請できます。</p>')+'</section><section class=\"section\"><h2>タイムライン</h2><p class=\"hint\">投稿の閲覧・いいね・コメントは従来どおり利用できます。</p><iframe class=\"feed\" src=\"'+L('friends/feed')+'\" title=\"タイムライン\"></iframe></section>';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 410,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in9",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu/friends/feed",
+    "url": "/shukatsu/friends/feed",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 450,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_feed",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "タイムライン（自動更新）",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst F=TL().sort((a,b)=>b.at-a.at);\nmsg.tab='frame';msg.body=F.map(p=>{const lk=(p.likes||[]).includes(msg.uid),cm=p.comments||[];return '<article class=\"post-card\"><div class=\"post-top\"><b>'+e(p.name)+'</b><span>'+e(p.category)+' ・ '+ago(p.at)+(p.sample?' ・ サンプル':'')+'</span></div><p>'+e(p.text)+'</p><div class=\"post-actions\"><form class=\"inl\" action=\"/shukatsu/friends/like\" method=\"post\" target=\"_self\">'+HID+'<input type=\"hidden\" name=\"id\" value=\"'+e(p.id)+'\"><button class=\"like-btn'+(lk?' on':'')+'\">♥ '+nl(p)+' いいね</button></form><a class=\"sub\" href=\"'+L('post','&id='+p.id)+'\">コメント '+cm.length+'</a></div>'+(cm.length?'<div class=\"comments\">'+cm.slice(-2).map(c=>'<p class=\"cm\"><b>'+e(c.name)+'</b> '+e(c.text)+'</p>').join('')+'</div>':'')+'</article>'}).join('');return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 450,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in10",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu/post",
+    "url": "/shukatsu/post",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 490,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_postd",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "投稿詳細・コメント",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst p=TL().find(x=>x.id===Q.id);\nif(!p)return go(L('friends'));\nmsg.tab='friends';msg.body='<section class=\"section\"><span class=\"eyebrow\">COMMENTS</span><h2>'+e(p.name)+'さんの投稿</h2><div class=\"post-card\"><div class=\"post-top\"><span>'+e(p.category)+' ・ '+ago(p.at)+'</span></div><p>'+e(p.text)+'</p><span class=\"comment-count\">♥ '+nl(p)+' いいね</span></div><h2>コメント</h2>'+((p.comments||[]).map(c=>'<div class=\"post-card\"><div class=\"post-top\"><b>'+e(c.name)+'</b><span>'+ago(c.at)+'</span></div><p>'+e(c.text)+'</p></div>').join('')||'<p class=\"empty-note\">まだコメントはありません。</p>')+'<form action=\"/shukatsu/post/comment\" method=\"post\">'+HID+'<input type=\"hidden\" name=\"id\" value=\"'+e(p.id)+'\"><input type=\"text\" name=\"name\" maxlength=\"12\" placeholder=\"ニックネーム（空欄は匿名）\"><textarea name=\"text\" rows=\"2\" maxlength=\"100\" required placeholder=\"応援コメントを書く\"></textarea><button class=\"primary-btn\">コメントする</button></form><p><a class=\"task-go\" href=\"'+L('friends')+'\">タイムラインへ戻る</a></p></section>';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 490,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in11",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "GET /shukatsu/me",
+    "url": "/shukatsu/me",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 530,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_me",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "マイページ",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst profiles=global.get('sk_profiles')||{},p=profiles[msg.uid]||{name:'未登録',userId:'未登録'};\nmsg.tab='me';msg.body='<section class=\"section\"><span class=\"eyebrow\">MY PAGE</span><h2>マイページ</h2><div class=\"post-card\"><p>氏名：'+e(p.name)+'</p><p>ユーザーID：'+e(p.userId)+'</p><p>年齢：'+u.age+'歳</p><p>卒業見込み：'+u.grad+'年3月</p><p>学部：'+e(u.dept)+'</p><p>学年（自動計算）：'+u.grade+'年生</p>'+(u.grade>2?'<p class=\"hint\">3年生以上は、2年生向けの内容を表示しています。</p>':'')+'</div><form class=\"post-card\" action=\"/shukatsu/profile/update\" method=\"post\">'+HID+'<label>氏名<input name=\"name\" maxlength=\"30\" required value=\"'+e(p.name)+'\"></label><p>ユーザーID：'+e(p.userId)+'（変更不可）</p><label>年齢<input type=\"number\" name=\"age\" min=\"16\" max=\"60\" required value=\"'+u.age+'\"></label><label>卒業見込み<select name=\"grad\">'+Array.from({length:6},(_,i)=>u.grad-2+i).filter(y=>y>new Date().getFullYear()-1).map(y=>'<option value=\"'+y+'\" '+(y===u.grad?'selected':'')+'>'+y+'年3月</option>').join('')+'</select></label><label>学部<select name=\"dept\">'+(global.get('sk_depts')||[]).map(d=>'<option '+(d===u.dept?'selected':'')+'>'+e(d)+'</option>').join('')+'</select></label><button class=\"primary-btn\">プロフィールを更新</button></form></section>';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 530,
+    "wires": [
+      [
+        "sk_layout"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in12",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "POST /shukatsu/friends/post",
+    "url": "/shukatsu/friends/post",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 570,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_fpost",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "投稿する",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst cats=['自己分析','情報収集','イベント・講座','資格・勉強','その他'];\nconst text=String(Q.text||'').trim().slice(0,140);\nif(text&&cats.includes(Q.category)){const tl=TL();tl.unshift({id:'p'+Date.now(),grade:u.grp,category:Q.category,name:String(Q.name||'').trim().slice(0,12)||'匿名',text:text,at:Date.now(),reacts:0,likes:[],comments:[],sample:false});global.set('sk_timeline',tl.slice(0,100));}\nreturn go(L('friends'));",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 570,
+    "wires": [
+      [
+        "sk_res"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in13",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "POST /shukatsu/friends/like",
+    "url": "/shukatsu/friends/like",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 610,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_flike",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "いいね",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst tl=TL(),p=tl.find(x=>x.id===Q.id);\nif(p){p.likes=p.likes||[];const i=p.likes.indexOf(msg.uid);if(i<0){p.likes.push(msg.uid);if(!day.likes.includes(p.id))day.likes.push(p.id);}else p.likes.splice(i,1);global.set('sk_timeline',tl);sv();}\nreturn go(L('friends/feed'));",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 610,
+    "wires": [
+      [
+        "sk_res"
+      ]
+    ]
+  },
+  {
+    "id": "sk_in14",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "POST /shukatsu/post/comment",
+    "url": "/shukatsu/post/comment",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 650,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_fcom",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "コメントする",
+    "func": "const e=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst u=msg.u,Q=msg.q||{};\nconst L=(p,x)=>'/shukatsu/'+p+'?'+u.qs+(x||'');\nconst HID='<input type=\"hidden\" name=\"age\" value=\"'+u.age+'\"><input type=\"hidden\" name=\"grad\" value=\"'+u.grad+'\"><input type=\"hidden\" name=\"dept\" value=\"'+e(u.dept)+'\">';\nconst fm=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');\nconst D0=fm(new Date());\nconst US=global.get('sk_users')||{};\nconst me=US[msg.uid]=US[msg.uid]||{days:{}};\nconst day=me.days[D0]=me.days[D0]||{};\nday.read=day.read||[];day.company=day.company||[];day.likes=day.likes||[];day.comment=day.comment||0;day.self=day.self||0;\nconst sv=()=>global.set('sk_users',US);\nconst go=p=>{msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:p});msg.payload='';return msg;};\nconst AR=(global.get('sk_articles')||[]).filter(a=>a.grades.includes(u.grp));\nconst CO=global.get('sk_companies')||[];\nconst TL=()=>global.get('sk_timeline')||[];\nconst ago=ms=>{const m=Math.floor((Date.now()-ms)/6e4);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'};\nconst nl=p=>(p.reacts||0)+(p.likes||[]).length;\nconst tl=TL(),p=tl.find(x=>x.id===Q.id);\nconst text=String(Q.text||'').trim().slice(0,100);\nif(p&&text){p.comments=p.comments||[];p.comments.push({name:String(Q.name||'').trim().slice(0,12)||'匿名',text:text,at:Date.now()});global.set('sk_timeline',tl);day.comment++;sv();}\nreturn go(L('post','&id='+encodeURIComponent(Q.id||'')));",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 650,
+    "wires": [
+      [
+        "sk_res"
+      ]
+    ]
+  },
+  {
+    "id": "sk_params",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "パラメータ検証・学年計算・ユーザー識別",
+    "func": "const DEPTS=['法学部','経済学部','経営学部','理工学部','建築学部','薬学部','文芸学部','総合社会学部','国際学部','農学部','医学部','生物理工学部','工学部','情報学部','産業理工学部','その他'];\nglobal.set('sk_depts',DEPTS);\nconst url=msg.req.url.split('?')[0].replace(/\\/$/,'');\nconst q=Object.assign({},msg.req.query,msg.req.method==='POST'?msg.payload:{});\nconst m=String(msg.req.headers.cookie||'').match(/sk_uid=([a-z0-9]+)/);\nlet uid=m?m[1]:null;\nif(!uid){uid=Math.random().toString(36).slice(2,12)+Date.now().toString(36);msg.headers={'set-cookie':'sk_uid='+uid+'; Path=/; Max-Age=31536000; SameSite=Lax'};}\nmsg.uid=uid;msg.q=q;msg.route=url;\nconst now=new Date(),ay=now.getMonth()>=3?now.getFullYear():now.getFullYear()-1;\nconst age=parseInt(q.age),grad=parseInt(q.grad),dept=String(q.dept||'');\nif(url==='/shukatsu'){msg.u={ay:ay,DEPTS:DEPTS};return [msg,null];}\nif(url==='/shukatsu/register'&&!(age>=16&&age<=60&&grad>ay&&grad<=ay+6&&DEPTS.includes(dept))){msg.statusCode=400;msg.payload='年齢・卒業見込み年・学部を確認してください。';return [null,msg];}\nif(url==='/shukatsu/register'){\n const name=String(q.name||'').trim(),userId=String(q.userId||'').trim();\n if(!name||!/^[A-Za-z0-9_]{3,20}$/.test(userId)||!String(q.password||'')||String(q.password).length<8){\n  msg.statusCode=400;msg.payload='登録内容を確認してください（ユーザーIDは半角英数字・_の3〜20文字、パスワードは8文字以上）。';return [null,msg];\n }\n const profiles=global.get('sk_profiles')||{};\n const exists=Object.keys(profiles).some(k=>k!==uid&&profiles[k].userId.toLowerCase()===userId.toLowerCase());\n if(exists){msg.statusCode=400;msg.payload='このユーザーIDは既に使用されています。';return [null,msg];}\n profiles[uid]={name:name,userId:userId,age:age,grad:grad,dept:dept};\n global.set('sk_profiles',profiles);\n msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:'/shukatsu/home?age='+age+'&grad='+grad+'&dept='+encodeURIComponent(dept)});msg.payload='';return [null,msg];\n}\nif(!(age>=16&&age<=60&&grad>ay&&grad<=ay+6&&DEPTS.includes(dept))){msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:'/shukatsu'});msg.payload='';return [null,msg];}\nconst grade=Math.min(4,Math.max(1,5-(grad-ay)));\nmsg.u={age:age,grad:grad,dept:dept,grade:grade,grp:grade<=1?1:2,qs:'age='+age+'&grad='+grad+'&dept='+encodeURIComponent(dept)};\nreturn [msg,null];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 300,
+    "wires": [
+      [
+        "sk_switch"
+      ],
+      [
+        "sk_res"
+      ]
+    ]
+  },
+  {
+    "id": "sk_switch",
+    "type": "switch",
+    "z": "sk_tab",
+    "name": "画面振り分け",
+    "property": "route",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "/shukatsu",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/home",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/articles",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/article",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/companies",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/company",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/self-analysis",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/events",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/friends",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/friends/feed",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/post",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/me",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/friends/post",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/friends/like",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/post/comment",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/register",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/profile/update",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/friends/action",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "/shukatsu/article/favorite",
+        "vt": "str"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 19,
+    "x": 640,
+    "y": 300,
+    "wires": [
+      [
+        "sk_entry"
+      ],
+      [
+        "sk_home"
+      ],
+      [
+        "sk_art"
+      ],
+      [
+        "sk_artd"
+      ],
+      [
+        "sk_comps"
+      ],
+      [
+        "sk_comp"
+      ],
+      [
+        "sk_self"
+      ],
+      [
+        "sk_evt"
+      ],
+      [
+        "sk_fr"
+      ],
+      [
+        "sk_feed"
+      ],
+      [
+        "sk_postd"
+      ],
+      [
+        "sk_me"
+      ],
+      [
+        "sk_fpost"
+      ],
+      [
+        "sk_flike"
+      ],
+      [
+        "sk_fcom"
+      ],
+      [
+        "sk_register"
+      ],
+      [
+        "sk_profile_update"
+      ],
+      [
+        "sk_friend_action"
+      ],
+      [
+        "sk_favorite"
+      ]
+    ]
+  },
+  {
+    "id": "sk_layout",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "共通レイアウト（下部アイコンバー）",
+    "func": "const u=msg.u||{},tab=msg.tab;\nconst S={home:'<path d=\"m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z\"/>',articles:'<circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"M16 16l5 5\"/>',me:'<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-5 15-5 16 0\"/>',events:'<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>',friends:'<circle cx=\"9\" cy=\"9\" r=\"3.5\"/><circle cx=\"17\" cy=\"10\" r=\"2.5\"/><path d=\"M2 20c1-5 11-5 12 0M15 15c4-1 7 1 7 5\"/>'};\nconst N=[['home','ホーム'],['articles','記事検索'],['me','マイページ'],['events','就活イベント'],['friends','友達の情報']];\nconst bare=tab===''||tab==='frame',fr=tab==='frame';\nconst head=bare?'':'<header><a href=\"/shukatsu/home?'+u.qs+'\"><b><span class=\"brand-mark\">K</span> KINDAI CAREER NAVI</b></a><span class=\"meta\">'+u.grade+'年生</span></header>';\nconst nav=bare?'':'<nav>'+N.map(n=>'<a class=\"'+(tab===n[0]?'on':'')+'\" href=\"/shukatsu/'+n[0]+'?'+u.qs+'\"><svg viewBox=\"0 0 24 24\">'+S[n[0]]+'</svg>'+n[1]+'</a>').join('')+'</nav>';\nconst css=\"\\n:root{--ink:#0f2447;--paper:#fff;--card:#fff;--sun:#2f6fd0;--mute:#5a6b85;--line:#d5e0f2;--soft:#f3f7fd}\\n*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.7 \\\"Zen Kaku Gothic New\\\",system-ui,sans-serif}\\n#app{max-width:560px;min-height:100vh;margin:0 auto;padding:12px 16px 96px;background:#fff}\\nheader{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:12px}\\nheader a{color:inherit;text-decoration:none}header b{display:flex;align-items:center;letter-spacing:.035em;font-size:14px;font-weight:900;color:#072c6f}\\n.brand-mark{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;margin-right:6px;border-radius:8px;background:#0a3f9c;color:#fff;font-family:Georgia,serif;font-size:18px}\\nh2{font-size:19px;margin:2px 0 8px;font-weight:800}.meta{font-size:13px;color:var(--mute)}\\nbutton{font:inherit;cursor:pointer}.main,.primary-btn{background:#072c6f;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800}\\n.sub{background:#e8f0fc;border:1px solid #bcd0f0;color:#072c6f;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700;text-decoration:none}\\n.card,.post,.post-card,details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:9px}\\n.card b{display:block}.card p{margin:6px 0}details summary{cursor:pointer;font-weight:700;list-style:none}details summary small{display:block;color:var(--mute);font-weight:400}details p{margin:8px 0}\\ninput,textarea,select{width:100%;font:inherit;border:1px solid #b7c7e4;border-radius:10px;padding:10px;background:#fff;color:#0f2447;margin:4px 0}textarea{resize:vertical}\\n.srch{display:flex;gap:6px;margin-bottom:12px}.srch input{margin:0}\\n\\n.welcome{background:linear-gradient(135deg,#072c6f,#0a3f9c 68%,#2f6fd0);color:#fff;padding:24px 22px;border-radius:8px 24px 8px 24px;margin:12px 0 22px;position:relative;overflow:hidden}\\n.welcome:after{content:'KINDAI';position:absolute;right:-8px;bottom:-28px;font-family:Georgia,serif;font-size:66px;font-weight:900;color:rgba(255,255,255,.07)}\\n.welcome h1{font-size:27px;line-height:1.45;margin:6px 0 8px;font-weight:900}.welcome p:last-child{color:#dbe7fb;margin:0;font-size:14px}\\n.eyebrow{font-size:10px;letter-spacing:.14em;font-weight:900;color:#0a3f9c}.welcome .eyebrow{color:#bcd4fb}\\n.section{margin:22px 0 28px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-bottom:10px}.section-head h2{margin:2px 0 0}.count,.hint{font-size:12px;color:var(--mute)}.hint{margin:9px 2px}\\n.task-list{border:1px solid var(--line);border-radius:16px;overflow:hidden}.task-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line)}.task-row:last-child{border-bottom:0}.task-row b{font-size:14px;display:block}.task-row small{display:block;color:var(--mute);font-size:11px;margin-top:3px}\\n.task-go{white-space:nowrap;text-decoration:none;background:#0a3f9c;color:#fff;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:800}\\n.event-list{display:grid;gap:12px}.event-card{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 5px 16px rgba(7,44,111,.06)}.event-card img{display:block;width:100%;height:150px;object-fit:cover}.event-copy{padding:12px 14px 14px}.event-copy b{display:block;font-size:15px;margin:5px 0}.event-copy p{font-size:12px;color:var(--mute);margin:4px 0 7px}.event-copy small{font-size:11px;color:var(--mute)}.event-tag,.pill{display:inline-block;background:#e8f0fc;color:#0a3f9c;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:800}.empty-note{color:var(--mute);font-size:13px;padding:14px;border:1px dashed #c3d0e6;border-radius:12px}\\n.feature-card{display:block;text-decoration:none;color:var(--ink);padding:16px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px}.feature-card b{display:block;font-size:16px;margin-top:8px}.feature-card p{margin:5px 0 0;color:var(--mute);font-size:12px}.read-link,.more{display:block;text-align:right;color:#0a3f9c;font-size:12px;font-weight:800;text-decoration:none;margin-top:8px}\\n.post-top{display:flex;justify-content:space-between;align-items:center}.post-top span{font-size:11px;color:var(--mute)}.post-actions{display:flex;align-items:center;gap:14px;margin-top:10px}.like-btn{border:1px solid #d5e0f2;background:#fff7f7;color:#b33b52;border-radius:20px;padding:6px 12px;font-size:12px}.comment-count{font-size:11px;color:var(--mute)}.comments{margin-top:8px;padding-left:8px;border-left:2px solid #e8edf4}.comments p{font-size:12px;margin:5px 0}.comment-form{display:flex;gap:7px;margin-top:8px}.comment-form input{flex:1;min-width:0}.comment-form button{border:0;background:#072c6f;color:#fff;border-radius:9px;padding:0 12px;font-size:12px}\\n.pre{padding:32px 4px 0}.pre h1{font-size:30px;color:#072c6f;line-height:1.45;margin:6px 0 8px}.pre .meta{font-size:16px;line-height:1.8}.pre form{margin-top:28px;padding:22px 18px;background:#f3f7fd;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px rgba(7,44,111,.07)}.pre form label{display:block;font-size:17px;font-weight:800;margin:18px 0 22px;color:#14305e}.pre input[type=number],.pre select{display:block;width:100%;height:62px;margin-top:9px;padding:0 16px;border:2px solid #b7c7e4;border-radius:13px;background:#fff;font-size:20px;font-weight:700;color:#0f2447}.pre input[type=number]:focus,.pre select:focus{border-color:#0a3f9c;outline:3px solid rgba(10,63,156,.18)}.pre .main{width:100%;height:60px;margin-top:12px;background:#0a3f9c;color:#fff;font-size:18px;border-radius:14px;box-shadow:0 5px 0 #041d4d}\\n:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}footer{color:var(--mute);font-size:12px;margin-top:24px}\\n\\n.sub{display:inline-block;background:#0a3f9c;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:700;text-decoration:none}\\nnav{position:fixed;z-index:20;left:50%;transform:translateX(-50%);width:100%;max-width:560px;bottom:0;display:flex;background:#fff;border-top:1px solid #d5e0f2;padding:0 0 env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(7,44,111,.08)}\\nnav a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;color:#5a6b85;font-size:10.5px;font-weight:700;text-decoration:none;white-space:nowrap;border-radius:0}\\nnav a.on{background:#e8f0fc;color:#0a3f9c;box-shadow:inset 0 3px #0a3f9c}\\nnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\\nprogress{width:100%;height:10px;accent-color:#0a3f9c;margin-bottom:10px}\\n.task-row .chk{width:22px;height:22px;border-radius:50%;border:2px solid #0a3f9c;flex:none}.task-row>div{flex:1}\\n.task-row.ok .chk{background:#0a3f9c}.task-row.ok .chk::after{content:\\\"✓\\\";color:#fff;display:block;text-align:center;font-size:14px;line-height:18px}.task-row.ok b{color:#5a6b85}\\n.scroll{height:calc(100dvh - 340px);min-height:260px;overflow-y:auto;scroll-snap-type:y proximity;padding-right:2px}.snap{scroll-snap-align:start}\\niframe.feed{display:block;width:100%;height:calc(100dvh - 400px);min-height:280px;border:1px solid #d5e0f2;border-radius:16px;background:#fff}\\n#app.frame{padding:6px;min-height:0}.like-btn.on{background:#0a3f9c;color:#fff;border-color:#0a3f9c}.inl{display:inline}.live-dot{color:#d33;font-size:11px;font-weight:900}\\na.event-card{display:block;color:inherit;text-decoration:none}.badge{background:#e8f0fc;color:#0a3f9c;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px}\\n.post-card h3{margin:6px 0}.cm{font-size:12px;margin:4px 0}.compose textarea{margin-bottom:8px}\\n/* UI refresh: unified Gothic typography and monochrome blue palette */\\n:root{--ink:#123568;--paper:#eaf2ff;--card:#f7faff;--sun:#2459a6;--mute:#54729d;--line:#c6d8f2;--soft:#dceaff}\\n*{font-family:\\\"Noto Sans JP\\\",\\\"Yu Gothic\\\",\\\"Meiryo\\\",sans-serif!important}\\nbody{background:#dceaff;color:#123568;font-family:\\\"Noto Sans JP\\\",\\\"Yu Gothic\\\",\\\"Meiryo\\\",sans-serif; }\\n#app{background:#eaf2ff}\\nheader{border-color:#c6d8f2}\\nheader b{color:#174681}\\n.brand-mark{background:#2459a6;color:#fff;font-family:inherit}\\n.card,.post,.post-card,details,.feature-card,.event-card,.task-list{background:#f7faff;border-color:#c6d8f2}\\ninput,textarea,select{background:#f7faff;color:#123568;border-color:#a9c3e8}\\n.main,.primary-btn,.task-go,.comment-form button{background:#2459a6;color:#fff}\\n.sub{background:#dceaff;color:#174681;border-color:#a9c3e8}\\n.welcome{background:#2459a6;color:#fff;border-radius:16px;padding:0;overflow:hidden}\\n.welcome:after{display:none}\\n.welcome.campus-hero{margin:10px 0 22px;padding:0;border-radius:16px;background:#2459a6;overflow:hidden}\\n.campus-hero img{display:block;width:100%;height:190px;object-fit:cover}\\n.eyebrow,.read-link,.more{color:#2459a6}\\n.welcome .eyebrow{color:#dceaff}\\n.welcome p:last-child{color:#eaf2ff}\\n.task-list{border-color:#c6d8f2}\\n.task-row{border-color:#c6d8f2}\\n.task-go{background:#2459a6}\\n.event-tag{background:#dceaff;color:#174681}\\n.pill{display:none!important}\\n.empty-note{border-color:#a9c3e8;color:#54729d}\\n.like-btn{background:#dceaff;color:#2459a6;border-color:#a9c3e8}\\n.like-btn.on{background:#2459a6;color:#fff;border-color:#2459a6}\\n.live-dot{color:#2459a6}\\nnav{background:#eaf2ff;border-color:#c6d8f2;box-shadow:0 -4px 16px rgba(36,89,166,.08)}\\nnav a{color:#54729d}\\nnav a.on{background:#dceaff;color:#174681;box-shadow:inset 0 3px #2459a6}\\nprogress{accent-color:#2459a6}\\n.task-row .chk{border-color:#2459a6}\\n.task-row.ok .chk{background:#2459a6}\\n.pre h1{color:#174681}\\n.pre form{background:#dceaff;border-color:#c6d8f2;box-shadow:0 8px 24px rgba(36,89,166,.07)}\\n.pre form label{color:#174681}\\n.pre input[type=number],.pre select{border-color:#a9c3e8;color:#123568;background:#f7faff}\\n.pre input[type=number]:focus,.pre select:focus{border-color:#2459a6;outline-color:rgba(36,89,166,.18)}\\n.pre .main{background:#2459a6;box-shadow:0 5px 0 #174681}\\n:focus-visible{outline-color:#2459a6}\\n\\n\";\nmsg.payload='<!DOCTYPE html><html lang=\"ja\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">'+(fr?'<meta http-equiv=\"refresh\" content=\"5\"><base target=\"_top\">':'')+'<title>近大キャリアナビ｜就活支援アプリ</title><link href=\"https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap\" rel=\"stylesheet\"><style>'+css+'</style></head><body><div id=\"app\"'+(fr?' class=\"frame\"':'')+'>'+head+msg.body+(fr?'':'<footer>記事・企業・イベント・投稿はプロトタイプ用のサンプルです。</footer>')+'</div>'+nav+'</body></html>';\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1180,
+    "y": 300,
+    "wires": [
+      [
+        "sk_res"
+      ]
+    ]
+  },
+  {
+    "id": "sk_res",
+    "type": "http response",
+    "z": "sk_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 1420,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "sk_register",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "プロフィール登録完了",
+    "func": "msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:'/shukatsu/home?'+msg.u.qs});msg.payload='';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 690,
+    "wires": [
+      [
+        "sk_res"
+      ]
+    ]
+  },
+  {
+    "id": "in_sk_profile_update",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "POST /shukatsu/profile/update",
+    "url": "/shukatsu/profile/update",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 710,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_profile_update",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "プロフィール更新",
+    "func": "const q=msg.q||{},p=global.get('sk_profiles')||{},me=p[msg.uid]||{};\nconst name=String(q.name||'').trim().slice(0,30);\nif(!name){msg.statusCode=400;msg.payload='氏名を入力してください。';return msg;}\np[msg.uid]=Object.assign({},me,{name:name,age:msg.u.age,grad:msg.u.grad,dept:msg.u.dept});\nglobal.set('sk_profiles',p);msg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:'/shukatsu/me?'+msg.u.qs});msg.payload='';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 710,
+    "wires": [
+      [
+        "sk_res"
+      ]
+    ]
+  },
+  {
+    "id": "in_sk_friend_action",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "POST /shukatsu/friends/action",
+    "url": "/shukatsu/friends/action",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 730,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_friend_action",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "友達申請・承認・拒否・解除",
+    "func": "const q=msg.q||{},profiles=global.get('sk_profiles')||{},friends=global.get('sk_friends')||{},requests=global.get('sk_friend_requests')||[];\nconst target=Object.keys(profiles).find(k=>profiles[k].userId===String(q.userId||'').trim());\nconst action=String(q.action||'');\nif(!friends[msg.uid])friends[msg.uid]=[];\nif(action==='request'&&target&&target!==msg.uid&&!friends[msg.uid].includes(target)){\n if(!requests.some(r=>r.from===msg.uid&&r.to===target&&r.status==='pending'))requests.push({from:msg.uid,to:target,status:'pending',at:Date.now()});\n}else if(action==='accept'||action==='reject'){\n const r=requests.find(r=>r.to===msg.uid&&r.from===q.target&&r.status==='pending');\n if(r){r.status=action==='accept'?'accepted':'rejected';if(action==='accept'){friends[msg.uid]=Array.from(new Set([...(friends[msg.uid]||[]),r.from]));friends[r.from]=Array.from(new Set([...(friends[r.from]||[]),msg.uid]));}}\n}else if(action==='remove'&&q.target){friends[msg.uid]=(friends[msg.uid]||[]).filter(x=>x!==q.target);friends[q.target]=(friends[q.target]||[]).filter(x=>x!==msg.uid);}\nglobal.set('sk_friends',friends);global.set('sk_friend_requests',requests);\nmsg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:'/shukatsu/friends?'+msg.u.qs});msg.payload='';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 730,
+    "wires": [
+      [
+        "sk_res"
+      ]
+    ]
+  },
+  {
+    "id": "in_sk_favorite",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "POST /shukatsu/article/favorite",
+    "url": "/shukatsu/article/favorite",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 750,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  },
+  {
+    "id": "sk_favorite",
+    "type": "function",
+    "z": "sk_tab",
+    "name": "記事のお気に入り登録",
+    "func": "const q=msg.q||{},id=String(q.id||''),fav=global.get('sk_favorites')||{};\nif(!fav[msg.uid])fav[msg.uid]=[];\nconst i=fav[msg.uid].indexOf(id);if(i<0)fav[msg.uid].push(id);else fav[msg.uid].splice(i,1);\nglobal.set('sk_favorites',fav);\nmsg.statusCode=302;msg.headers=Object.assign(msg.headers||{},{location:'/shukatsu/article?'+msg.u.qs+'&id='+encodeURIComponent(id)});msg.payload='';return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 900,
+    "y": 750,
+    "wires": [
+      [
+        "sk_res"
+      ]
+    ]
+  },
+  {
+    "id": "in_sk_register",
+    "type": "http in",
+    "z": "sk_tab",
+    "name": "POST /shukatsu/register",
+    "url": "/shukatsu/register",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 750,
+    "wires": [
+      [
+        "sk_params"
+      ]
+    ]
+  }
+]
